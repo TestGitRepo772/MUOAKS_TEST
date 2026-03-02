@@ -697,7 +697,10 @@ UnprotectUefiImage (
         SetUefiImageMemoryAttributes (
           ImageRecord->ImageBase,
           ImageRecord->ImageSize,
-          0
+          // MU_CHANGE - Start - When unprotecting, set XP instead of back to RWX
+          // 0
+          EFI_MEMORY_XP
+          // MU_CHANGE - End
           );
       }
 
@@ -1106,7 +1109,6 @@ MemoryProtectionCpuArchProtocolNotify (
   EFI_HANDLE                 *HandleBuffer;
   UINTN                      Index;
 
-  /* MU_CHANGE Start: Use Enhanced Memory Protections
   DEBUG ((DEBUG_INFO, "MemoryProtectionCpuArchProtocolNotify:\n"));
   Status = CoreLocateProtocol (&gEfiCpuArchProtocolGuid, NULL, (VOID **)&gCpu);
   if (EFI_ERROR (Status)) {
@@ -1116,10 +1118,12 @@ MemoryProtectionCpuArchProtocolNotify (
   //
   // Apply the memory protection policy on non-BScode/RTcode regions.
   //
-  if (PcdGet64 (PcdDxeNxMemoryProtectionPolicy) != 0) {
+  // MU_CHANGE - Start - Consume Memory Protection Hob
+  //  if (PcdGet64 (PcdDxeNxMemoryProtectionPolicy) != 0) {
+  if ( gDxeMps.NxProtectionPolicy.Data != 0) {
+    // MU_CHANGE - End - Consume Memory Protection Hob
     InitializeDxeNxMemoryProtectionPolicy ();
   }
-  */
 
   if (gCpu == NULL) {
     goto Done;
@@ -1132,8 +1136,10 @@ MemoryProtectionCpuArchProtocolNotify (
   //
   HeapGuardCpuArchProtocolNotify ();
 
-  /*
-  if (mImageProtectionPolicy == 0) {
+  // MU_CHANGE - Start - Consume Memory Protection Hob
+  // if (mImageProtectionPolicy == 0) {
+  if (gDxeMps.ImageProtectionPolicy.Data == 0) {
+    // MU_CHANGE - End - Consume Memory Protection Hob
     goto Done;
   }
 
@@ -1171,7 +1177,6 @@ MemoryProtectionCpuArchProtocolNotify (
   }
 
   FreePool (HandleBuffer);
-  MU_CHANGE End: Use Enhanced Memory Protections */
 
 Done:
   CoreCloseEvent (Event);
