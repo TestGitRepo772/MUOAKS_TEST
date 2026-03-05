@@ -888,6 +888,8 @@ MergeMemoryMapForProtectionPolicy (
   Remove exec permissions from all regions whose type is identified by
   the Dxe NX Protection Policy. // MU_CHANGE
 **/
+/*
+
 STATIC
 VOID
 InitializeDxeNxMemoryProtectionPolicy (
@@ -1086,7 +1088,7 @@ InitializeDxeNxMemoryProtectionPolicy (
     CoreReleaseGcdMemoryLock ();
   }
 }
-
+*/
 /**
   A notification for CPU_ARCH protocol.
 
@@ -1109,6 +1111,7 @@ MemoryProtectionCpuArchProtocolNotify (
   EFI_HANDLE                 *HandleBuffer;
   UINTN                      Index;
 
+  /* MU_CHANGE Start: Use Enhanced Memory Protections
   DEBUG ((DEBUG_INFO, "MemoryProtectionCpuArchProtocolNotify:\n"));
   Status = CoreLocateProtocol (&gEfiCpuArchProtocolGuid, NULL, (VOID **)&gCpu);
   if (EFI_ERROR (Status)) {
@@ -1118,12 +1121,10 @@ MemoryProtectionCpuArchProtocolNotify (
   //
   // Apply the memory protection policy on non-BScode/RTcode regions.
   //
-  // MU_CHANGE - Start - Consume Memory Protection Hob
-  //  if (PcdGet64 (PcdDxeNxMemoryProtectionPolicy) != 0) {
-  if ( gDxeMps.NxProtectionPolicy.Data != 0) {
-    // MU_CHANGE - End - Consume Memory Protection Hob
+  if (PcdGet64 (PcdDxeNxMemoryProtectionPolicy) != 0) {
     InitializeDxeNxMemoryProtectionPolicy ();
   }
+  */
 
   if (gCpu == NULL) {
     goto Done;
